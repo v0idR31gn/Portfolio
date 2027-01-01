@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#07090b">
+  <title>Portfolio Admin — Tanmay Dhoke</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Return to portfolio"><span class="mark">./<b>v0id</b><i>R31gn</i></span><span class="slash">//</span><span class="brand-label">ADMIN</span></a>
+    <div class="session-tools"><span id="whoami" class="who" hidden></span><a href="/" class="quiet-link">View portfolio</a><button id="signOut" class="button ghost" type="button" hidden>Sign out</button></div>
+  </header>
+
+  <main class="wrap">
+    <section class="auth-card" id="view-config" hidden>
+      <p class="eyebrow">INITIAL SETUP</p><h1>Connect your CMS</h1>
+      <p class="hint">This portfolio's online admin needs your Supabase project URL and publishable key. The database migration and owner setup must also be completed first.</p>
+      <p class="hint">Follow the <a href="/SETUP.md">Supabase setup guide</a>, then add only the project URL and publishable key to <code>public/config.js</code> and redeploy. Never put a service-role key or password in browser code.</p>
+      <p class="status" role="status">No Supabase project is configured in this site yet.</p>
+    </section>
+
+    <section class="auth-card" id="view-login" hidden>
+      <p class="eyebrow">OWNER ACCESS · MFA REQUIRED</p><h1>Sign in</h1>
+      <form id="loginForm" autocomplete="on">
+        <label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Continue</button>
+        <button class="text-button" id="showRecover" type="button">Forgot password?</button>
+        <p class="message" id="loginMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="view-recover" hidden>
+      <p class="eyebrow">ACCOUNT RECOVERY</p><h1>Reset password</h1>
+      <form id="recoverForm">
+        <label>Owner email<input id="recoverEmail" type="email" autocomplete="username" required></label>
+        <button class="button primary" type="submit">Send reset link</button>
+        <button class="text-button" type="button" data-back-login>Back to sign in</button>
+        <p class="message" id="recoverMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="view-mfa" hidden>
+      <p class="eyebrow">SECOND FACTOR</p><h1>Authenticator code</h1>
+      <p class="hint">Enter the current six-digit code from your authenticator app.</p>
+      <form id="mfaForm">
+        <label>6-digit code<input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="button primary" type="submit">Verify and continue</button>
+        <p class="message" id="mfaMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="view-enroll" hidden>
+      <p class="eyebrow">FIRST SIGN-IN</p><h1>Set up an authenticator</h1>
+      <p class="hint">Scan this QR code in an authenticator app, then enter its six-digit code. Admin access remains locked until verification succeeds.</p>
+      <img id="qr" alt="Authenticator enrollment QR code" width="200" height="200">
+      <p class="hint">Manual setup key: <code id="secret"></code></p>
+      <form id="enrollForm">
+        <label>6-digit code<input id="enrollCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="button primary" type="submit">Enable authenticator</button>
+        <p class="message" id="enrollMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="view-newpass" hidden>
+      <p class="eyebrow">ACCOUNT RECOVERY</p><h1>Choose a new password</h1>
+      <form id="newPassForm">
+        <label>New password<input id="newPass" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Confirm password<input id="newPass2" type="password" autocomplete="new-password" minlength="12" required></label>
+        <button class="button primary" type="submit">Save password</button>
+        <p class="message" id="newPassMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="view-denied" hidden>
+      <p class="eyebrow">ACCESS CONTROL</p><h1 id="deniedTitle">Not authorized</h1>
+      <p id="deniedHint" class="hint">This account is not authorized to manage this portfolio.</p>
+    </section>
+
+    <section class="admin-app" id="view-app" hidden>
+      <div class="dashboard-head"><div><p class="eyebrow">PORTFOLIO CONTROL</p><h1 id="panelTitle">Portfolio content</h1><p class="hint" id="panelHint"></p></div><span class="secure-badge"><i></i> OWNER · MFA VERIFIED</span></div>
+      <nav class="admin-nav" id="adminNav" aria-label="Admin sections"></nav>
+      <div class="panel">
+        <div class="panel-head"><div><h2 id="sectionTitle"></h2><p id="sectionHint" class="hint"></p></div><button class="button primary" type="button" id="addBtn">Add</button></div>
+        <p class="message panel-msg" id="panelMsg" role="status"></p>
+        <div class="upload-box" id="mediaUpload" hidden></div>
+        <ul class="record-list" id="recordList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="formDialog" class="dialog">
+    <form id="recordForm" novalidate>
+      <p class="eyebrow" id="formEyebrow">EDIT CONTENT</p><h2 id="formTitle"></h2>
+      <div id="formFields" class="form-fields"></div>
+      <p class="message" id="formMsg" role="alert"></p>
+      <div class="dialog-actions"><button class="button ghost" type="button" id="formCancel">Cancel</button><button class="button primary" type="submit" id="formSave">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <script src="/config.js"></script>
+  <script src="/vendor/supabase.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
