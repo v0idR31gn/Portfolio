@@ -1,0 +1,10 @@
+Tanmay Dhoke | Portfolio
+Open standalone/index.html to view the embedded content locally. It works without a database. It includes the public profile and contact details from the uploaded HTML and is independent of CMS visibility settings.
+
+For the Supabase-backed site, publish ONLY the public directory at the site root. Keep the standalone demo outside the web root. The original browser configuration is retained. Review SETUP.md for the Supabase schema, owner access and MFA. Do not reapply migrations blindly on an existing database. Public content is hidden when the configured CMS cannot be reached. Use /admin/ for the owner portal.
+
+The interactive knot responds to mouse movement. Reduced motion is available via the operating system preference. The portfolio shell supports a fixed list of local commands and cannot execute system commands. Fonts are bundled with their licenses in public/assets.
+
+Existing Supabase installations: review and run only 002_featured_work.sql to update the original two project rows in the admin database. Back up customized rows first. The template displays the replacements for the original public seed titles and URLs until migration. Visibility is unchanged.
+
+For Linktree, run 003_linktree.sql after the initial schema, or add Linktree as a public social link in admin.
